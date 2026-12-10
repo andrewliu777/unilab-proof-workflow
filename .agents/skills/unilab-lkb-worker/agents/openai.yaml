@@ -1,0 +1,4 @@
+interface:
+  display_name: "UniLab LKB Worker"
+  short_description: "Build metadata-only LKB evidence artifacts for UniLab tasks."
+  default_prompt: "Use this skill to perform a UniLab LKB retrieval/dereference worker task."

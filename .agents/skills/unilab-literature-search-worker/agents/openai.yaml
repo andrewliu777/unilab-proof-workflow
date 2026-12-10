@@ -1,0 +1,4 @@
+interface:
+  display_name: "UniLab Literature Search Worker"
+  short_description: "Discover metadata-safe literature candidates and variant/counterexample leads for UniLab tasks."
+  default_prompt: "Use this skill to perform a UniLab literature search worker task."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run UniLab Campaign"
+  short_description: "Run a UniLab campaign with real Codex subagents."
+  default_prompt: "Run this UniLab campaign autonomously until it reaches a terminal state."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "UniLab Proof Worker"
+  short_description: "Produce contract-valid proof attempts for UniLab tasks."
+  default_prompt: "Use this skill to perform a UniLab proof worker task."

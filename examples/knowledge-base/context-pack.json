@@ -1,0 +1,96 @@
+{
+  "primary_cards": [
+    {
+      "item_id": "modal-primer:card-00001",
+      "source_key": "modal-primer",
+      "card_type": "definition",
+      "title": "Box semantics",
+      "citekey": "modal-primer",
+      "source_title": "A primer on modal frames",
+      "keywords": [
+        "Box semantics"
+      ],
+      "statement_summary": "Evaluate □p by following every outgoing arrow.",
+      "statement_range": {
+        "selected_range_type": "probable_range",
+        "line_start": 2,
+        "line_end": 4
+      },
+      "verification": {
+        "status": "candidate",
+        "checked_against_source": false,
+        "needs_manual_verification": true,
+        "boundary_status": "confident"
+      }
+    },
+    {
+      "item_id": "modal-primer:card-00002",
+      "source_key": "modal-primer",
+      "card_type": "definition",
+      "title": "Reflexivity",
+      "citekey": "modal-primer",
+      "source_title": "A primer on modal frames",
+      "keywords": [
+        "Reflexivity"
+      ],
+      "statement_summary": "A reflexive relation gives every world a self-loop.",
+      "statement_range": {
+        "selected_range_type": "probable_range",
+        "line_start": 6,
+        "line_end": 8
+      },
+      "verification": {
+        "status": "candidate",
+        "checked_against_source": false,
+        "needs_manual_verification": true,
+        "boundary_status": "confident"
+      }
+    },
+    {
+      "item_id": "modal-primer:card-00003",
+      "source_key": "modal-primer",
+      "card_type": "definition",
+      "title": "Frame validity",
+      "citekey": "modal-primer",
+      "source_title": "A primer on modal frames",
+      "keywords": [
+        "Frame validity"
+      ],
+      "statement_summary": "A valid formula survives every choice of world and valuation.",
+      "statement_range": {
+        "selected_range_type": "probable_range",
+        "line_start": 10,
+        "line_end": 12
+      },
+      "verification": {
+        "status": "candidate",
+        "checked_against_source": false,
+        "needs_manual_verification": true,
+        "boundary_status": "confident"
+      }
+    },
+    {
+      "item_id": "modal-primer:card-00004",
+      "source_key": "modal-primer",
+      "card_type": "definition",
+      "title": "Transitivity",
+      "citekey": "modal-primer",
+      "source_title": "A primer on modal frames",
+      "keywords": [
+        "Transitivity"
+      ],
+      "statement_summary": "Every two-step path has a one-step shortcut.",
+      "statement_range": {
+        "selected_range_type": "probable_range",
+        "line_start": 14,
+        "line_end": 16
+      },
+      "verification": {
+        "status": "candidate",
+        "checked_against_source": false,
+        "needs_manual_verification": true,
+        "boundary_status": "confident"
+      }
+    }
+  ]
+}

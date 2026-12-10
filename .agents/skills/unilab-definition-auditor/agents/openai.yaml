@@ -1,0 +1,4 @@
+interface:
+  display_name: "UniLab Definition Auditor"
+  short_description: "Audit UniLab definitions and assumptions."
+  default_prompt: "Use this skill to perform a UniLab definition and assumption audit task."

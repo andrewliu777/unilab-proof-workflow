@@ -1,0 +1,254 @@
+{
+  "statement": "A Kripke frame validates □p → p if and only if its accessibility relation is reflexive.",
+  "mode": "Offline example using recorded role responses",
+  "scope": "UniLab ran scheduling, validation, replanning, state recovery and reporting. The example executed local retrieval and finite enumeration. The proof and review text were prepared for this demonstration.",
+  "ticks": [
+    {
+      "task": "task-campaign-lkb",
+      "role": "lkb_retrieval_dereference_worker",
+      "graph": "task-graph-campaign-initial",
+      "route": "route-campaign-primary",
+      "depends_on": [],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-primary"
+      ],
+      "outputs": [
+        "evidence-box-semantics",
+        "evidence-frame-validity",
+        "evidence-reflexivity"
+      ]
+    },
+    {
+      "task": "task-campaign-definition-audit",
+      "role": "definition_assumption_auditor",
+      "graph": "task-graph-campaign-initial",
+      "route": "route-campaign-primary",
+      "depends_on": [],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-primary"
+      ],
+      "outputs": [
+        "audit-scope"
+      ]
+    },
+    {
+      "task": "task-campaign-counterexample",
+      "role": "counterexample_worker",
+      "graph": "task-graph-campaign-initial",
+      "route": "route-campaign-primary",
+      "depends_on": [
+        "task-campaign-definition-audit"
+      ],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-primary",
+        "audit-scope"
+      ],
+      "outputs": [
+        "finite-search"
+      ]
+    },
+    {
+      "task": "task-campaign-proof",
+      "role": "proof_worker",
+      "graph": "task-graph-campaign-initial",
+      "route": "route-campaign-primary",
+      "depends_on": [
+        "task-campaign-lkb",
+        "task-campaign-definition-audit"
+      ],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-primary",
+        "evidence-box-semantics",
+        "evidence-frame-validity",
+        "evidence-reflexivity",
+        "audit-scope"
+      ],
+      "outputs": [
+        "proof-forward"
+      ]
+    },
+    {
+      "task": "task-campaign-skeptic",
+      "role": "skeptic_worker",
+      "graph": "task-graph-campaign-initial",
+      "route": "route-campaign-primary",
+      "depends_on": [
+        "task-campaign-proof"
+      ],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-primary",
+        "task-campaign-proof",
+        "proof-forward"
+      ],
+      "outputs": [
+        "objection-converse"
+      ]
+    },
+    {
+      "task": "task-campaign-referee",
+      "role": "referee",
+      "graph": "task-graph-campaign-initial",
+      "route": "route-campaign-primary",
+      "depends_on": [
+        "task-campaign-proof",
+        "task-campaign-skeptic",
+        "task-campaign-counterexample"
+      ],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-primary",
+        "finite-search",
+        "proof-forward",
+        "objection-converse"
+      ],
+      "outputs": [
+        "verdict-open"
+      ]
+    },
+    {
+      "task": "task-campaign-followup-1-proof",
+      "role": "proof_worker",
+      "graph": "task-graph-campaign-followup",
+      "route": "route-campaign-alternative-1",
+      "depends_on": [],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-alternative-1",
+        "verdict-open",
+        "proof-forward",
+        "finite-search",
+        "objection-converse",
+        "evidence-reflexivity"
+      ],
+      "outputs": [
+        "proof-repaired"
+      ]
+    },
+    {
+      "task": "task-campaign-followup-1-skeptic",
+      "role": "skeptic_worker",
+      "graph": "task-graph-campaign-followup",
+      "route": "route-campaign-alternative-1",
+      "depends_on": [
+        "task-campaign-followup-1-proof"
+      ],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-alternative-1",
+        "verdict-open",
+        "proof-forward",
+        "finite-search",
+        "objection-converse",
+        "evidence-reflexivity",
+        "proof-repaired"
+      ],
+      "outputs": [
+        "check-repair"
+      ]
+    },
+    {
+      "task": "task-campaign-followup-1-referee",
+      "role": "referee",
+      "graph": "task-graph-campaign-followup",
+      "route": "route-campaign-alternative-1",
+      "depends_on": [
+        "task-campaign-followup-1-proof",
+        "task-campaign-followup-1-skeptic"
+      ],
+      "inputs": [
+        "prop-axiom-t",
+        "route-campaign-alternative-1",
+        "verdict-open",
+        "proof-forward",
+        "finite-search",
+        "objection-converse",
+        "evidence-reflexivity",
+        "task-campaign-followup-1-proof",
+        "task-campaign-followup-1-skeptic",
+        "proof-repaired",
+        "check-repair"
+      ],
+      "outputs": [
+        "verdict-accepted"
+      ]
+    }
+  ],
+  "graphs": [
+    "task-graph-campaign-initial",
+    "task-graph-campaign-followup"
+  ],
+  "routes": [
+    {
+      "id": "route-campaign-primary",
+      "status": "superseded"
+    },
+    {
+      "id": "route-campaign-alternative-1",
+      "status": "succeeded"
+    }
+  ],
+  "resumed_after": "verdict-open",
+  "finite_check": [
+    {
+      "worlds": 1,
+      "frames": 2,
+      "mismatches": 0
+    },
+    {
+      "worlds": 2,
+      "frames": 16,
+      "mismatches": 0
+    },
+    {
+      "worlds": 3,
+      "frames": 512,
+      "mismatches": 0
+    }
+  ],
+  "sources": [
+    {
+      "evidence_id": "evidence-box-semantics",
+      "source_qualified_item_id": "modal-primer:card-00001",
+      "kind": "lkb_statement",
+      "dereferenced": true
+    },
+    {
+      "evidence_id": "evidence-frame-validity",
+      "source_qualified_item_id": "modal-primer:card-00003",
+      "kind": "lkb_statement",
+      "dereferenced": true
+    },
+    {
+      "evidence_id": "evidence-reflexivity",
+      "source_qualified_item_id": "modal-primer:card-00002",
+      "kind": "lkb_statement",
+      "dereferenced": true
+    }
+  ],
+  "verdicts": [
+    {
+      "verdict_id": "verdict-open",
+      "status": "inconclusive",
+      "rationale": "Accept the forward direction. To prove necessity, start from any non-reflexive frame and exhibit a valuation that falsifies the axiom there. A finite illustration alone cannot establish this.",
+      "required_next_tasks": [
+        "route_strategy_revision",
+        "proof_revision",
+        "skeptic_review"
+      ]
+    },
+    {
+      "verdict_id": "verdict-accepted",
+      "status": "proved",
+      "rationale": "The initial argument covers all reflexive frames. The repair constructs a countervaluation on every non-reflexive frame. Both directions of the informal proof are established.",
+      "required_next_tasks": []
+    }
+  ],
+  "outcome": "proved",
+  "rounds": 2,
+  "ledger_artifacts": 45
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "UniLab Referee"
+  short_description: "Adjudicate UniLab artifacts and return contract-valid verdicts."
+  default_prompt: "Use this skill to perform a UniLab referee task."

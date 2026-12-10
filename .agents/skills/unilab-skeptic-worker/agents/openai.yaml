@@ -1,0 +1,4 @@
+interface:
+  display_name: "UniLab Skeptic Worker"
+  short_description: "Critique UniLab artifacts for objections."
+  default_prompt: "Use this skill to perform a UniLab skeptic worker task."

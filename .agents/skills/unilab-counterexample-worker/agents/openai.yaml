@@ -1,0 +1,4 @@
+interface:
+  display_name: "UniLab Counterexample Worker"
+  short_description: "Search for counterexamples and objections for UniLab routes."
+  default_prompt: "Use this skill to perform a UniLab counterexample worker task."
