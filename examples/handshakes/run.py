@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from itertools import combinations
 from pathlib import Path
 import sys
 import tempfile
@@ -16,32 +17,37 @@ from tools.query_knowledge_base import retrieve
 from unilab.campaign import CampaignConfig, CampaignRunner, CampaignRunStatus
 from unilab.execution import WorkerExecutionMode
 from unilab.lkb import evidence_refs_from_expansion
-from unilab.schema import ArtifactType, ProvenanceLabel, Verdict
+from unilab.schema import ArtifactType, EvidenceKind, EvidenceRef, ProvenanceLabel, Verdict
 from unilab.templates import build_artifact_template
 
-PROPOSITION = 'prop-axiom-t'
+PROPOSITION = 'prop-handshake-parity'
 EXAMPLE = Path(__file__).resolve().parent
 KB = ROOT / 'examples' / 'knowledge-base'
 
 
 def finite_search():
-    """Exhaustively check the correspondence on frames of size one, two and three."""
+    """Check every labeled simple graph on one to five guests and find a failed pairing."""
+    guests = ('Cy', 'Ada', 'Bo', 'Di', 'Eli')
     results = []
-    for size in (1, 2, 3):
-        frames = 1 << (size * size)
-        mismatches = 0
-        for edges in range(frames):
-            successors = [[v for v in range(size) if edges & (1 << (w * size + v))] for w in range(size)]
-            reflexive = all(w in successors[w] for w in range(size))
-            valid = True
-            for valuation in range(1 << size):
-                for w in range(size):
-                    box_p = all(valuation & (1 << v) for v in successors[w])
-                    if box_p and not valuation & (1 << w):
-                        valid = False
-            mismatches += valid != reflexive
-        results.append({'worlds': size, 'frames': frames, 'mismatches': mismatches})
-    return results
+    witness = None
+    for size in range(1, len(guests) + 1):
+        pairs = list(combinations(guests[:size], 2))
+        patterns = 1 << len(pairs)
+        violations = 0
+        for mask in range(patterns):
+            handshakes = [pair for index, pair in enumerate(pairs) if mask & (1 << index)]
+            tallies = dict.fromkeys(guests[:size], 0)
+            for left, right in handshakes:
+                tallies[left] += 1
+                tallies[right] += 1
+            odd_guests = [guest for guest, count in tallies.items() if count % 2]
+            violations += len(odd_guests) % 2
+            # With just two odd guests there is only one possible partner pairing.
+            if witness is None and len(odd_guests) == 2 and tuple(odd_guests) not in handshakes:
+                witness = {'handshakes': [sorted(pair) for pair in handshakes],
+                           'tallies': dict(sorted(tallies.items())), 'odd_guests': sorted(odd_guests)}
+        results.append({'guests': size, 'handshake_patterns': patterns, 'parity_violations': violations})
+    return results, witness
 
 
 class ExampleWorkers:
@@ -51,6 +57,7 @@ class ExampleWorkers:
         self.material = json.loads((EXAMPLE / 'responses.json').read_text(encoding='utf-8'))
         self.definitions = {}
         self.finite_results = []
+        self.pairing_witness = None
 
     def respond(self, request):
         role = request['worker_type']
@@ -58,7 +65,7 @@ class ExampleWorkers:
         revision = route != 'route-campaign-primary'
         text = self.material
         if role == 'lkb_retrieval_dereference_worker':
-            packet, expansion = retrieve(KB, text['query'], claim_id=PROPOSITION)
+            packet, expansion = retrieve(KB, text['query'], claim_id=PROPOSITION, run_id='handshakes')
             if expansion['unresolved_items']:
                 raise RuntimeError('The public primer has an unresolved source pointer')
             refs = evidence_refs_from_expansion(claim_id=PROPOSITION, expansion=expansion)
@@ -71,39 +78,45 @@ class ExampleWorkers:
                 ref.evidence_id = 'evidence-' + title.lower().replace(' ', '-')
                 self.definitions[title] = ref.evidence_id
                 output.append(ref.artifact().to_dict())
-            if set(self.definitions) != {'Box semantics', 'Reflexivity', 'Frame validity'}:
+            if set(self.definitions) != {'Personal tally', 'Counting both ends', 'Odd and even totals'}:
                 raise RuntimeError('The proof requires all three definitions')
             return output
         if role == 'definition_assumption_auditor':
             return [self.objection('audit-scope', route, role, text['audit']['summary'], text['audit']['details'])]
         if role == 'counterexample_worker':
-            self.finite_results = finite_search()
-            if any(row['mismatches'] for row in self.finite_results):
-                raise RuntimeError('The finite check found a counterexample to the correspondence')
+            self.finite_results, self.pairing_witness = finite_search()
+            if any(row['parity_violations'] for row in self.finite_results) or self.pairing_witness is None:
+                raise RuntimeError('The finite check did not confirm the sample or find its pairing witness')
+            checked = sum(row['handshake_patterns'] for row in self.finite_results)
+            witness = self.pairing_witness
+            evidence = EvidenceRef(kind=EvidenceKind.EXECUTABLE_RESULT, claim_id=PROPOSITION,
+                supports=f'Checked {checked} simple handshake patterns on one to five guests. All had an even number of odd tallies.',
+                provenance_label=ProvenanceLabel.ORIGINAL_REASONING, evidence_id='finite-enumeration').artifact().to_dict()
+            evidence['payload']['pairing_witness'] = witness
             item = build_artifact_template(artifact_type='counterexample', route_id=route,
-                target_claim_id=PROPOSITION, artifact_id='finite-search', author=role)
-            checked = sum(row['frames'] for row in self.finite_results)
-            item['payload'].update(status='failed', search_strategy=['Enumerate all relations on up to three labeled worlds and all truth assignments for p.'],
-                failed_attempts=[f'No counterexample to the equivalence among {checked} frames.'],
-                suggested_repairs=['Construct a general countervaluation on a frame missing a self-loop.'],
-                provenance_label='original reasoning')
-            return [item]
+                target_claim_id='claim-partner-pairing', artifact_id='pairing-counterexample', author=role)
+            item['payload'].update(status='verified', search_strategy=['Test all subsets of the possible pairs of guests.'],
+                construction_handle=', '.join(f'{a} and {b}' for a, b in witness['handshakes']),
+                violates_claim='Guests with odd tallies can always pair off as actual handshake partners.',
+                verification_refs=['finite-enumeration'], failed_attempts=[f'No violation of the parity theorem in {checked} patterns.'],
+                suggested_repairs=['Count both ends of all events, then use parity.'], provenance_label='original reasoning')
+            return [evidence, item]
         if role == 'proof_worker':
             item = build_artifact_template(artifact_type='proof_attempt', route_id=route, target_claim_id=PROPOSITION,
-                artifact_id='proof-repaired' if revision else 'proof-forward', author=role)
-            content = [text['forward'], *(text['reverse'] if revision else [])]
+                artifact_id='proof-repaired' if revision else 'proof-pairing', author=role)
+            content = text['repair'] if revision else text['first_draft']
             item['payload'].update(status='complete' if revision else 'partial', evidence_refs=list(self.definitions.values()),
                 proof_steps=[{'step_id': f'step-{i}', 'claim': step['claim'], 'justification': step['justification'],
                               'evidence_refs': [self.definitions[t] for t in step['definitions']],
-                              'provenance_label': 'original reasoning'} for i, step in enumerate(content, 1)],
+                              'provenance_label': step.get('provenance', 'original reasoning')} for i, step in enumerate(content, 1)],
                 required_lemmas=[], failure_diagnostics=[] if revision else [text['gap']], provenance_label='original reasoning')
             return [item]
         if role == 'skeptic_worker':
             if revision:
-                return [self.objection('check-repair', 'proof-repaired', role, 'The countervaluation is admissible.',
+                return [self.objection('check-repair', 'proof-repaired', role, 'The total-count proof covers repeats and zero tallies.',
                                        [text['recheck']], severity='minor')]
-            return [self.objection('objection-converse', 'proof-forward', role, text['gap'],
-                ['The draft starts with a reflexive frame. It offers no argument from validity back to reflexivity.'])]
+            return [self.objection('objection-pairing', 'proof-pairing', role, text['gap'],
+                [text['objection']])]
         if role == 'referee':
             adapted = Verdict(referee='referee', target_type='route', target_id=route,
                 status='proved' if revision else 'inconclusive', rationale=text['accepted'] if revision else text['review'],
@@ -128,8 +141,8 @@ def read_json(path):
 def run(out_dir):
     workers = ExampleWorkers()
     config = CampaignConfig(out_dir=out_dir, lkb_root=KB, proposition_id=PROPOSITION,
-        proposition_title='Axiom T characterizes reflexivity', proposition_text=workers.material['statement'],
-        proposition_domain='modal logic', proposition_assumptions=[workers.material['scope']],
+        proposition_title=workers.material['question'], proposition_text=workers.material['statement'],
+        proposition_domain='elementary combinatorics', proposition_assumptions=[workers.material['scope']],
         worker_execution_mode=WorkerExecutionMode.HANDOFF, max_rounds=3, max_tasks=12)
     runner = CampaignRunner(config)
     result = runner.run()
@@ -165,11 +178,14 @@ def run(out_dir):
                 for item in ledger if item['artifact_type'] == 'verdict']
     routes = read_json(out_dir / 'projections/routes.json')['routes']
     sources = [{key: item['payload'][key] for key in ('evidence_id', 'source_qualified_item_id', 'kind', 'dereferenced')}
-               for item in ledger if item['artifact_type'] == 'evidence']
-    return {'statement': workers.material['statement'], 'mode': 'Offline example using recorded role responses',
+               for item in ledger if item['artifact_type'] == 'evidence' and item['payload']['kind'] == 'lkb_statement']
+    return {'question': workers.material['question'], 'statement': workers.material['statement'], 'mode': 'Offline example using recorded role responses',
             'scope': 'UniLab ran scheduling, validation, replanning, state recovery and reporting. The example executed local retrieval and finite enumeration. The proof and review text were prepared for this demonstration.',
             'ticks': ticks, 'graphs': graphs, 'routes': [{'id': row['route_id'], 'status': row['status']} for row in routes],
-            'resumed_after': 'verdict-open', 'finite_check': workers.finite_results, 'sources': sources, 'verdicts': verdicts,
+            'resumed_after': 'verdict-open',
+            'enumeration_scope': 'One to five labeled guests, at most one handshake per pair. For each pattern, count the odd tallies. To find a counterexample to the proposed partner pairing, look for exactly two odd-tally guests who did not shake each other’s hands.',
+            'finite_check': workers.finite_results,
+            'pairing_witness': workers.pairing_witness, 'sources': sources, 'verdicts': verdicts,
             'outcome': result['outcome'], 'rounds': result['round_count'], 'ledger_artifacts': len(ledger)}
 
 
@@ -178,7 +194,7 @@ def main():
     parser.add_argument('--out', type=Path, help='An empty directory for run artifacts (defaults to a fresh temp directory).')
     parser.add_argument('--record', type=Path, help='Write a portable, metadata-only run digest with the public verdicts.')
     args = parser.parse_args()
-    out = args.out.resolve() if args.out else Path(tempfile.mkdtemp(prefix='unilab-axiom-t-'))
+    out = args.out.resolve() if args.out else Path(tempfile.mkdtemp(prefix='unilab-handshakes-'))
     record = run(out)
     if args.record:
         args.record.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

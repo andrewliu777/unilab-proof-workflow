@@ -1,16 +1,18 @@
 # UniLab · AI Proof Assistant for Mathematical Logic
 
-UniLab coordinates agents working on a mathematical proposition. A proof worker drafts an argument, a counterexample worker searches for a way to break it, and a skeptic checks which steps the evidence supports. A referee can send the work back with a specific obligation. The controller then schedules the repair and delivers the earlier artifacts to the workers who need them.
+UniLab coordinates agents that look up facts, try a proof, look for counterexamples, and decide whether the argument holds. Here is a question you can use to follow one whole run.
 
-**[Read a complete proof campaign](docs/axiom-t.md)** · **[Connect your own knowledge base](docs/knowledge-base.md)** · **[Inspect the orchestration code](unilab/campaign.py)**
+## Could exactly three guests raise their hands?
 
-This repository contains the orchestration engine from **Academic Production** and the adapter it uses to read a **Logic Knowledge Base**. A four-card public library is included. You can point the same adapter at your own sources.
+At the end of a party, the host asks, “Raise your hand if you shook hands an odd number of times tonight.” Exactly three hands go up. **Could everyone have counted correctly?** Count only handshakes between guests.
 
-## One case you can follow on GitHub
+The answer is **no**. The first proof gets that answer for the wrong reason: it claims the guests with odd counts can pair up with someone they shook hands with. Try just two handshakes: Ada shakes Cy’s hand, then Bo shakes Cy’s hand. Ada and Bo each count one, yet they never shook hands with each other.
 
-When does “necessarily true” imply “true here”? In a Kripke frame, the formula **□p → p** is valid exactly when every world can see itself. The first draft explains why a self-loop suffices. The referee still needs to know what happens on *every* frame missing a self-loop. The repair chooses a world without one and makes *p* false only there.
+The skeptic challenges that pairing. The referee sends the proof back, and the repair counts *marks*: each handshake adds one beside each of two names. Cross out marks in pairs beside each name. The total left is still even, with exactly one mark per guest who raised a hand.
 
-The [worked example](docs/axiom-t.md) follows this objection through nine worker handoffs over two rounds. Its proof and review text are prepared public submissions. Running it executes the scheduler, resolves three definition pointers, checks all 530 frames with up to three labeled worlds, then resumes from the ledger to process the repair. The result is a reviewed natural-language proof.
+**[Follow the handshake case, from first draft to referee verdict](docs/handshakes.md)** · **[Connect your own knowledge base](docs/knowledge-base.md)** · **[Inspect the orchestration code](unilab/campaign.py)**
+
+The proof and review text are prepared for this offline example. When you run it, the Academic Production engine actually retrieves three passages from the sample Logic Knowledge Base, checks small parties, schedules the nine worker handoffs, and resumes the repaired proof from its ledger.
 
 ## How a campaign works
 
@@ -46,7 +48,7 @@ To see exactly what a worker can retrieve, try the sample library below. Replace
 
 ```sh
 python3 tools/query_knowledge_base.py check --kb examples/knowledge-base
-python3 tools/query_knowledge_base.py query --kb examples/knowledge-base "box semantics, frame validity and reflexivity" --show-excerpts
+python3 tools/query_knowledge_base.py query --kb examples/knowledge-base "How can counting a handshake at both ends explain why an even number of guests have an odd tally?" --show-excerpts
 ```
 
 ## Try the workflow locally
@@ -54,8 +56,13 @@ python3 tools/query_knowledge_base.py query --kb examples/knowledge-base "box se
 The worked example needs Python 3.11 or later. Run these commands from the repository root.
 
 ```sh
-python3 examples/axiom_t/run.py --out runs/axiom-t
+python3 examples/handshakes/run.py --out runs/handshakes
 python3 -m unittest discover -s tests
 ```
 
 For another proposition, use the [campaign CLI](scripts/unilab_run_research_campaign.py). In handoff mode it pauses with instructions for the next worker. Its optional Codex CLI executor launches bounded model-backed workers using your configured Codex installation. The local fallback exercises the orchestration without model calls. Each run writes its own ledger, task queue and campaign report. [Worker execution modes](unilab/execution.py)
+
+## Contributors
+
+- [andrewliu777](https://github.com/andrewliu777) — project owner and designer of the proof workflow.
+- [OpenAI Codex](https://github.com/codex) — implementation assistance, the public handshake example, and regression testing.

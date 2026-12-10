@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from ap3.dereference import find_source_text_path
-from examples.axiom_t.run import EXAMPLE, run
+from examples.handshakes.run import EXAMPLE, finite_search, run
 from unilab.validation import UniLabValidationError, validate_file_id
 
 
@@ -25,6 +25,14 @@ class PublicCampaignTests(unittest.TestCase):
             reports = (Path(work) / 'round-reports').glob('round-*.md')
             self.assertEqual(len(list(reports)), 2)
         self.assertEqual(record, expected)
+
+    def test_enumeration_distinguishes_the_theorem_from_the_pairing_assumption(self):
+        rows, witness = finite_search()
+        self.assertEqual([row['handshake_patterns'] for row in rows], [1, 2, 8, 64, 1024])
+        self.assertTrue(all(row['parity_violations'] == 0 for row in rows))
+        self.assertEqual(witness['handshakes'], [['Ada', 'Cy'], ['Bo', 'Cy']])
+        self.assertEqual(witness['tallies'], {'Ada': 1, 'Bo': 1, 'Cy': 2})
+        self.assertEqual(witness['odd_guests'], ['Ada', 'Bo'])
 
     def test_source_key_must_match_exactly_and_unambiguously(self):
         with tempfile.TemporaryDirectory() as work:

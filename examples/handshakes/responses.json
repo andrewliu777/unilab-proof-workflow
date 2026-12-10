@@ -1,0 +1,46 @@
+{
+  "question": "Can exactly three people at a party each have an odd number of handshakes?",
+  "statement": "At a finite party, the number of people with an odd handshake tally is even. In particular, exactly three odd tallies are impossible.",
+  "query": "How can counting a handshake at both ends explain why an even number of guests have an odd tally?",
+  "scope": "Count finitely many handshake events. Each joins two distinct people at the party. The same two people may shake hands more than once. Count everyone, including guests who shake no hands.",
+  "audit": {
+    "summary": "Count events, including repeat handshakes, in each guest’s tally.",
+    "details": ["One handshake adds one to each of two guests’ tallies. A guest with no handshakes has an even tally of zero.", "The question asks how many guests have odd tallies. It places no restriction on the other guests’ even tallies."]
+  },
+  "first_draft": [
+    {
+      "claim": "Each handshake has two participants and adds one to each participant’s tally.",
+      "justification": "Count the two ends of the handshake event.",
+      "definitions": ["Personal tally", "Counting both ends"]
+    },
+    {
+      "claim": "So the guests with odd tallies can be paired off with one another as actual handshake partners. If so, their number must be even.",
+      "justification": "The draft assumes that pairing the ends of events also pairs the people with odd tallies.",
+      "definitions": [],
+      "provenance": "unverified"
+    }
+  ],
+  "gap": "Two odd-tally guests need not have shaken each other’s hands.",
+  "objection": "Ada shakes hands with Cy. Bo also shakes hands with Cy. Ada and Bo each have one handshake and Cy has two. The only two odd-tally guests never shook hands with each other.",
+  "review": "The pairing step fails in the three-person example. Keep the observation that each event has two ends. Replace the claim about partners with a count of all the tallies.",
+  "actions": ["route_strategy_revision", "proof_revision", "skeptic_review"],
+  "repair": [
+    {
+      "claim": "Let H be the number of handshake events. Adding up everyone’s tallies gives 2H, because every event contributes one to each of its two participants.",
+      "justification": "Count the same events by their endpoints. Repeating a handshake contributes two more to the total.",
+      "definitions": ["Personal tally", "Counting both ends"]
+    },
+    {
+      "claim": "Take away the even part of each tally. Each even tally leaves zero, and each odd tally leaves one. The total left is exactly the number of odd-tally guests.",
+      "justification": "Every nonnegative integer is either 2k or 2k + 1 for some nonnegative integer k.",
+      "definitions": ["Odd and even totals"]
+    },
+    {
+      "claim": "The original total was even, and we took away only even amounts. The number left is even. Exactly three guests with odd tallies are therefore impossible.",
+      "justification": "Subtracting even numbers preserves parity.",
+      "definitions": ["Odd and even totals"]
+    }
+  ],
+  "recheck": "Guests who never shake hands contribute zero. Repeated handshakes contribute two more each time. The argument works for every finite party and does not require the odd-tally guests to be partners.",
+  "accepted": "Every handshake contributes two to the total of the tallies. An even total contains an even number of odd summands, so the party cannot have exactly three people with odd tallies."
+}

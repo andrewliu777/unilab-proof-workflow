@@ -103,8 +103,8 @@ def check(kb_root, pack_path=None):
     return {"ok": not errors, "cards": len(candidates), "metadata_only": metadata_only, "errors": errors}
 
 
-def retrieve(kb_root: Path, query: str, limit: int = 3, *, claim_id: str = "claim-axiom-t",
-             run_id: str = "axiom-t", pack_path: Path | None = None) -> tuple[dict, dict]:
+def retrieve(kb_root: Path, query: str, limit: int = 3, *, claim_id: str = "local-claim",
+             run_id: str = "local-query", pack_path: Path | None = None) -> tuple[dict, dict]:
     """Rank the pack, then read the selected local passages using real AP/UniLab adapters."""
     if not query.strip() or limit < 1:
         raise ValueError("Provide a nonempty query and a positive limit.")

@@ -1,6 +1,6 @@
 # Bring your own knowledge base
 
-The proof workflow takes a local **context pack** containing searchable metadata. An item can point to the exact lines supporting a definition, theorem or proof. Your existing catalog can generate this JSON, or you can write a small pack by hand. The example uses original notes on modal logic and runs with Python and the modules in this repository.
+The proof workflow takes a local **context pack** containing searchable metadata. An item can point to the exact lines supporting a definition, theorem or proof. Your existing catalog can generate this JSON, or you can write a small pack by hand. The example uses a one-page note about guests counting handshakes and runs with Python and the modules in this repository.
 
 ## Try the included pack
 
@@ -9,13 +9,13 @@ Run these commands from the repository root.
 ```sh
 python3 tools/query_knowledge_base.py check --kb examples/knowledge-base
 python3 tools/query_knowledge_base.py query --kb examples/knowledge-base \
-  "How do box semantics, frame validity and reflexivity explain axiom T?" \
-  --claim axiom-t --limit 3 --show-excerpts
+  "How can counting a handshake at both ends explain why an even number of guests have an odd tally?" \
+  --claim prop-handshake-parity --limit 3 --show-excerpts
 ```
 
-The check reports four cards. The query retrieves **Box semantics**, **Frame validity** and **Reflexivity** in that order. Each result includes the ID and inclusive line range it used. For example, `modal-primer:card-00001` reads lines 2–4 of the sample source. The fourth card, **Transitivity**, falls outside the three-item budget. Removing `--show-excerpts` keeps the passages out of the command output.
+The check reports four cards. The query retrieves **Counting both ends**, **Odd and even totals** and **Personal tally** in that order. Open lines 6–7 of the source for `handshake-primer:card-00002` to see why each handshake adds two marks to the guests' combined tally. A fourth card about seating order falls outside the three-item budget. Removing `--show-excerpts` keeps the passages out of the command output.
 
-The four records came from an isolated run of the companion LKB project's TeX intake on an original teaching sample. The public pack retains the extracted card IDs, body ranges and candidate verification state. It uses short display titles and summaries for readability. The complete input for this repository is the [context pack](../examples/knowledge-base/context-pack.json) and its [line-indexed source](../examples/knowledge-base/references/tex-source/general-logic/modal-primer/cleaned/body.tex).
+The note and its four cards were written for this example. Each card names its source and gives an inclusive range in that file. The complete input is the [context pack](../examples/knowledge-base/context-pack.json) and its [line-indexed source](../examples/knowledge-base/references/tex-source/counting/handshake-primer/cleaned/body.tex).
 
 ## Connect a different source
 
@@ -26,20 +26,20 @@ The four records came from an isolated run of the companion LKB project's TeX in
 For example, the following three-line body contains a definition, a lemma and its proof.
 
 ```text
-A frame is reflexive when every world has an arrow to itself.
-In a reflexive frame every world has an outgoing arrow.
-Given a world w, its self-loop supplies an outgoing arrow at w.
+A pair of socks consists of two socks.
+Three complete pairs contain an even number of socks.
+Counting the socks in the three pairs gives two plus two plus two, which is six.
 ```
 
-Place it in `references/tex-source/general-logic/my-primer/cleaned/body.tex`. A minimal working pack for the lemma is
+Place it in `references/tex-source/counting/my-primer/cleaned/body.tex`. A minimal working pack for the lemma is
 
 ```json
 {
   "primary_cards": [
     {
-      "item_id": "my-primer:successor",
+      "item_id": "my-primer:three-pairs",
       "source_key": "my-primer",
-      "title": "Every world has a successor",
+      "title": "Counting socks in three pairs",
       "card_type": "lemma",
       "statement_range": { "line_start": 2, "line_end": 2 },
       "proof": { "proof_pointer": "my-primer:lines 3-3" }
@@ -48,7 +48,7 @@ Place it in `references/tex-source/general-logic/my-primer/cleaned/body.tex`. A 
 }
 ```
 
-For this example, query `"successor in a reflexive frame"`. The result includes a statement reference and a proof reference, both attached to your claim. The proof pointer is source-qualified so the nested proof resolves independently.
+For this example, query `"counting socks in pairs"`. The result includes a statement reference and a proof reference, both attached to your claim. The proof pointer is source-qualified so the nested proof resolves independently.
 
 ## Field contract
 
@@ -73,8 +73,8 @@ The general campaign runner accepts a proposition and a KB directory. This examp
 kb_dir=examples/knowledge-base
 campaign_dir=$(mktemp -d "${TMPDIR:-/tmp}/unilab-kb.XXXXXX")
 python3 scripts/unilab_run_research_campaign.py --start \
-  --proposition "Every world of a reflexive frame has a successor." \
-  --domain modal-logic --lkb-root "$kb_dir" \
+  --proposition "At a finite party, an even number of guests shook hands an odd number of times." \
+  --domain counting --lkb-root "$kb_dir" \
   --worker-execution-mode handoff --out "$campaign_dir"
 ```
 
@@ -96,16 +96,16 @@ from tools.query_knowledge_base import retrieve
 from unilab.lkb import evidence_refs_from_expansion
 
 packet, expansion = retrieve(
-    Path("examples/knowledge-base"), "box semantics and reflexivity",
-    limit=2, claim_id="forward-direction", run_id="my-proof",
+    Path("examples/knowledge-base"), "personal tally and counting both ends",
+    limit=2, claim_id="sum-of-tallies", run_id="my-proof",
 )
 if expansion["unresolved_items"]:
     raise ValueError(expansion["unresolved_items"])
-refs = evidence_refs_from_expansion(claim_id="forward-direction", expansion=expansion)
+refs = evidence_refs_from_expansion(claim_id="sum-of-tallies", expansion=expansion)
 for ref in refs:
     print(ref.kind, ref.source_qualified_item_id, ref.provenance_label)
 ```
 
-The packet carries item IDs, titles and pointers. The expansion carries the source lines that were actually read. The workflow can put the resulting evidence IDs on a proof step and store the reference without copying the source text into its ledger. `LKB-supported` records this connection to the text. Mathematical review and formal verification are separate steps. Read the [runnable proof example](../examples/axiom_t/run.py) for the handoff into the worker graph.
+The packet carries item IDs, titles and pointers. The expansion carries the source lines that were actually read. The workflow can put the resulting evidence IDs on a proof step and store the reference without copying the source text into its ledger. `LKB-supported` records this connection to the text. Mathematical review and formal verification are separate steps. Read the [runnable handshake example](../examples/handshakes/run.py) for the handoff into the worker graph.
 
 `check` returns a nonzero exit code for duplicate IDs, missing bodies or invalid ranges. It lists pointerless cards under `metadata_only`. The query caps each item's combined statement and proof excerpts at 4,000 characters and marks any truncated excerpt. Full-text ingestion, PDF conversion, embeddings and source discovery can be handled upstream. The pack and its line-indexed sources are the integration boundary.

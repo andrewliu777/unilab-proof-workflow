@@ -1,95 +1,67 @@
 {
   "primary_cards": [
     {
-      "item_id": "modal-primer:card-00001",
-      "source_key": "modal-primer",
+      "item_id": "handshake-primer:card-00001",
+      "source_key": "handshake-primer",
       "card_type": "definition",
-      "title": "Box semantics",
-      "citekey": "modal-primer",
-      "source_title": "A primer on modal frames",
+      "title": "Personal tally",
+      "citekey": "handshake-primer",
+      "source_title": "Counting handshakes",
       "keywords": [
-        "Box semantics"
+        "Personal tally"
       ],
-      "statement_summary": "Evaluate □p by following every outgoing arrow.",
+      "statement_summary": "Record how many times each guest shook hands.",
       "statement_range": {
-        "selected_range_type": "probable_range",
         "line_start": 2,
-        "line_end": 4
-      },
-      "verification": {
-        "status": "candidate",
-        "checked_against_source": false,
-        "needs_manual_verification": true,
-        "boundary_status": "confident"
+        "line_end": 3
       }
     },
     {
-      "item_id": "modal-primer:card-00002",
-      "source_key": "modal-primer",
-      "card_type": "definition",
-      "title": "Reflexivity",
-      "citekey": "modal-primer",
-      "source_title": "A primer on modal frames",
+      "item_id": "handshake-primer:card-00002",
+      "source_key": "handshake-primer",
+      "card_type": "lemma",
+      "title": "Counting both ends",
+      "citekey": "handshake-primer",
+      "source_title": "Counting handshakes",
       "keywords": [
-        "Reflexivity"
+        "Counting both ends"
       ],
-      "statement_summary": "A reflexive relation gives every world a self-loop.",
+      "statement_summary": "Each handshake adds two to the combined tally.",
       "statement_range": {
-        "selected_range_type": "probable_range",
         "line_start": 6,
-        "line_end": 8
-      },
-      "verification": {
-        "status": "candidate",
-        "checked_against_source": false,
-        "needs_manual_verification": true,
-        "boundary_status": "confident"
+        "line_end": 7
       }
     },
     {
-      "item_id": "modal-primer:card-00003",
-      "source_key": "modal-primer",
-      "card_type": "definition",
-      "title": "Frame validity",
-      "citekey": "modal-primer",
-      "source_title": "A primer on modal frames",
+      "item_id": "handshake-primer:card-00003",
+      "source_key": "handshake-primer",
+      "card_type": "lemma",
+      "title": "Odd and even totals",
+      "citekey": "handshake-primer",
+      "source_title": "Counting handshakes",
       "keywords": [
-        "Frame validity"
+        "Odd and even totals"
       ],
-      "statement_summary": "A valid formula survives every choice of world and valuation.",
+      "statement_summary": "Pairing off units leaves one for each odd tally.",
       "statement_range": {
-        "selected_range_type": "probable_range",
         "line_start": 10,
-        "line_end": 12
-      },
-      "verification": {
-        "status": "candidate",
-        "checked_against_source": false,
-        "needs_manual_verification": true,
-        "boundary_status": "confident"
+        "line_end": 11
       }
     },
     {
-      "item_id": "modal-primer:card-00004",
-      "source_key": "modal-primer",
-      "card_type": "definition",
-      "title": "Transitivity",
-      "citekey": "modal-primer",
-      "source_title": "A primer on modal frames",
+      "item_id": "handshake-primer:card-00004",
+      "source_key": "handshake-primer",
+      "card_type": "example",
+      "title": "Seating order",
+      "citekey": "handshake-primer",
+      "source_title": "Counting handshakes",
       "keywords": [
-        "Transitivity"
+        "Seating order"
       ],
-      "statement_summary": "Every two-step path has a one-step shortcut.",
+      "statement_summary": "Swapping guests in numbered seats changes the arrangement.",
       "statement_range": {
-        "selected_range_type": "probable_range",
         "line_start": 14,
-        "line_end": 16
-      },
-      "verification": {
-        "status": "candidate",
-        "checked_against_source": false,
-        "needs_manual_verification": true,
-        "boundary_status": "confident"
+        "line_end": 14
       }
     }
   ]
